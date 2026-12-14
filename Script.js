@@ -1,28 +1,17 @@
 const LOCAL_API_BASE = 'http://localhost:8000';
-const PROD_API_BASE = 'https://mental-score-prediction-1lep.onrender.com'; // Replace with your deployed FastAPI URL
+const PROD_API_BASE = 'https://your-fastapi-domain.com'; // Replace with your deployed FastAPI URL
 
-const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
-const metaApiBase = document.querySelector('meta[name="api-base"]')?.getAttribute('content')?.trim();
-const runtimeApiBase = typeof window.MINDMETRIC_API_BASE === 'string' ? window.MINDMETRIC_API_BASE.trim() : '';
-
-const API_BASE = (
-  runtimeApiBase ||
-  metaApiBase ||
-  (isLocalHost ? LOCAL_API_BASE : PROD_API_BASE)
-).replace(/\/+$/, '');
+const isLocalHost = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
+const API_BASE = (isLocalHost ? LOCAL_API_BASE : PROD_API_BASE).replace(/\/+$/, '');
 
 document.addEventListener('DOMContentLoaded', () => {
-  // Initialize Lucide icons
   if (window.lucide) {
     lucide.createIcons();
   }
 
-  // Sync API Endpoint input with resolved API_BASE
   const apiEndpointInput = document.getElementById('apiEndpoint');
   if (apiEndpointInput) {
-    if (!apiEndpointInput.value.trim() || apiEndpointInput.value.includes('localhost:8000')) {
-      apiEndpointInput.value = `${API_BASE}/predict`;
-    }
+    apiEndpointInput.value = `${API_BASE}/predict`;
   }
 
   // Mobile Menu Drawer
@@ -37,7 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
     link.addEventListener('click', () => mobileDrawer.classList.remove('open'));
   });
 
-  // Align input bounds with StudentData validation rules where applicable
+  // Align input bounds with StudentData validation rules
   const socialRange = document.getElementById('socialHoursRange');
   const socialNum = document.getElementById('socialHoursNum');
   const unlocksRange = document.getElementById('unlocksRange');
@@ -101,7 +90,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Country -> Grouped Region Mapper (UI helper)
+  // Country -> Grouped Region Mapper
   const countryInput = document.getElementById('country');
   const groupedCountryTag = document.getElementById('groupedCountryTag');
 
@@ -231,7 +220,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  // Sample Student Profiles (valid against StudentData)
+  // Sample Student Profiles
   const sampleProfiles = [
     {
       Age: 21,
@@ -317,7 +306,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 0);
   });
 
-  // Format score on a 0-10 scale (one decimal place)
   function formatScoreOutOfTen(val) {
     const clamped = Math.max(0, Math.min(10, Number(val) || 0));
     return Number(clamped.toFixed(1));
@@ -328,8 +316,14 @@ document.addEventListener('DOMContentLoaded', () => {
   let doughnutChart;
 
   function initCharts(data) {
-    const radarCtx = document.getElementById('radarChart')?.getContext('2d');
-    const doughnutCtx = document.getElementById('doughnutChart')?.getContext('2d');
+    if (typeof Chart === 'undefined') return;
+
+    const radarCanvas = document.getElementById('radarChart');
+    const doughnutCanvas = document.getElementById('doughnutChart');
+    if (!radarCanvas || !doughnutCanvas) return;
+
+    const radarCtx = radarCanvas.getContext('2d');
+    const doughnutCtx = doughnutCanvas.getContext('2d');
     if (!radarCtx || !doughnutCtx) return;
 
     if (radarChart) radarChart.destroy();
@@ -458,7 +452,6 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  // Normalize FastAPI Response Shape (0-10 scale)
   function normalizeApiResponse(apiData, payload) {
     const rawScore =
       apiData?.wellness_score ??
@@ -482,7 +475,6 @@ document.addEventListener('DOMContentLoaded', () => {
     return { wellness_score: score, recommendations: recs };
   }
 
-  // Render Dashboard Results with "<result>/10"
   function renderResults(payload, result, modeLabel) {
     const score = formatScoreOutOfTen(result.wellness_score);
     const scoreEl = document.getElementById('predictedScore');
@@ -523,8 +515,11 @@ document.addEventListener('DOMContentLoaded', () => {
     initCharts(payload);
   }
 
-  // Initial Default Render
+  // Render initial charts after window load so Chart.js is ready
   const initialPayload = buildStudentDataPayload();
+  window.addEventListener('load', () => {
+    initCharts(initialPayload);
+  });
   initCharts(initialPayload);
 
   // Form Submission Handler
