@@ -1,7 +1,28 @@
+const LOCAL_API_BASE = 'http://localhost:8000';
+const PROD_API_BASE = 'https://mental-score-prediction-1lep.onrender.com'; // Replace with your deployed FastAPI URL
+
+const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const metaApiBase = document.querySelector('meta[name="api-base"]')?.getAttribute('content')?.trim();
+const runtimeApiBase = typeof window.MINDMETRIC_API_BASE === 'string' ? window.MINDMETRIC_API_BASE.trim() : '';
+
+const API_BASE = (
+  runtimeApiBase ||
+  metaApiBase ||
+  (isLocalHost ? LOCAL_API_BASE : PROD_API_BASE)
+).replace(/\/+$/, '');
+
 document.addEventListener('DOMContentLoaded', () => {
   // Initialize Lucide icons
   if (window.lucide) {
     lucide.createIcons();
+  }
+
+  // Sync API Endpoint input with resolved API_BASE
+  const apiEndpointInput = document.getElementById('apiEndpoint');
+  if (apiEndpointInput) {
+    if (!apiEndpointInput.value.trim() || apiEndpointInput.value.includes('localhost:8000')) {
+      apiEndpointInput.value = `${API_BASE}/predict`;
+    }
   }
 
   // Mobile Menu Drawer
@@ -296,7 +317,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 0);
   });
 
-  // Format score on a 0-10 scale (one decimal place, e.g. 7.8 -> "7.8/10")
+  // Format score on a 0-10 scale (one decimal place)
   function formatScoreOutOfTen(val) {
     const clamped = Math.max(0, Math.min(10, Number(val) || 0));
     return Number(clamped.toFixed(1));
@@ -437,7 +458,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
   }
 
-  // Normalize FastAPI Response Shape (assumes model returns 0-10; scales down if >10)
+  // Normalize FastAPI Response Shape (0-10 scale)
   function normalizeApiResponse(apiData, payload) {
     const rawScore =
       apiData?.wellness_score ??
@@ -512,7 +533,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const payload = buildStudentDataPayload();
     const forceSimulation = Boolean(document.getElementById('forceSimulation')?.checked);
-    const endpoint = (document.getElementById('apiEndpoint')?.value || '').trim();
+    const endpoint = (document.getElementById('apiEndpoint')?.value || `${API_BASE}/predict`).trim();
 
     if (forceSimulation || !endpoint) {
       const simResult = runSimulation(payload);
