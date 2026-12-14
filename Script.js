@@ -1,5 +1,5 @@
 const LOCAL_API_BASE = 'http://localhost:8000';
-const PROD_API_BASE = 'https://your-fastapi-domain.com'; // Replace with your deployed FastAPI URL
+const PROD_API_BASE = 'https://mental-score-prediction-1.onrender.com'; // Replace with your deployed FastAPI URL
 
 const isLocalHost = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
 const API_BASE = (isLocalHost ? LOCAL_API_BASE : PROD_API_BASE).replace(/\/+$/, '');
