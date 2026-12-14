@@ -29,7 +29,7 @@
             <path d="M12 18V21M12 1.5L12.7 3.3L14.5 4L12.7 4.7L12 6.5L11.3 4.7L9.5 4L11.3 3.3L12 1.5Z" stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
         </span>
-        <span class="brand-name">Mind<span>Metric</span></span>
+        <span class="brand-name">Mental<span>Metric</span></span>
       </a>
 
       <nav class="nav-links" aria-label="Primary Navigation">
@@ -99,8 +99,8 @@
                 <circle class="ring-progress" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="69.11" />
               </svg>
               <div class="ring-center">
-                <span class="ring-score">78</span>
-                <span class="ring-max">/ 100</span>
+                <span class="ring-score">7.8</span>
+                <span class="ring-max">/ 10</span>
               </div>
             </div>
             <div class="preview-metrics">
@@ -114,7 +114,7 @@
               </div>
               <div class="mini-stat">
                 <span class="mini-label">Social Screen Time</span>
-                <span class="mini-val warn">2.8 hrs</span>
+                <span class="mini-val warn">6.5 hrs</span>
               </div>
             </div>
           </div>
@@ -128,7 +128,7 @@
             <i data-lucide="brain-circuit"></i>
           </div>
           <h3>Multi-Factor Behavioral Model</h3>
-          <p>Combines demographic context, study intensity, social media triggers, and sleep hygiene into one unified wellness score.</p>
+          <p>Combines demographic context, study intensity, social media triggers, and sleep hygiene into one unified wellness score out of 10.</p>
         </article>
         <article class="feature-card">
           <div class="feature-icon sky">
@@ -157,7 +157,7 @@
           </div>
           <div class="accounted-pill" id="accountedPill">
             <i data-lucide="clock"></i>
-            <span>24h Accounted: <strong id="accountedHours">15.5</strong> / 24 hrs</span>
+            <span>24h Accounted: <strong id="accountedHours">19.5</strong> / 24 hrs</span>
           </div>
         </div>
 
@@ -171,7 +171,7 @@
             <div class="form-grid-3">
               <div class="field-group">
                 <label for="age">Age (Years)</label>
-                <input type="number" id="age" name="age" min="13" max="65" value="20" required />
+                <input type="number" id="age" name="age" min="10" max="100" value="20" required />
               </div>
 
               <div class="field-group">
@@ -179,8 +179,6 @@
                 <select id="gender" name="gender" required>
                   <option value="Female">Female</option>
                   <option value="Male">Male</option>
-                  <option value="Non-binary">Non-binary</option>
-                  <option value="Prefer not to say">Prefer not to say</option>
                 </select>
               </div>
 
@@ -217,16 +215,15 @@
                 <select id="academicLevel" name="academic_level" required>
                   <option value="High School">High School</option>
                   <option value="Undergraduate" selected>Undergraduate</option>
-                  <option value="Graduate">Graduate (Master's)</option>
-                  <option value="Doctorate">Doctorate (PhD)</option>
+                  <option value="Graduate">Graduate</option>
                 </select>
               </div>
 
               <div class="field-group">
                 <label for="studyHoursNum">Daily Study Hours</label>
                 <div class="slider-sync">
-                  <input type="range" id="studyHoursRange" min="0" max="14" step="0.5" value="4.5" />
-                  <input type="number" id="studyHoursNum" name="study_hours" min="0" max="14" step="0.5" value="4.5" required />
+                  <input type="range" id="studyHoursRange" min="0" max="34" step="0.5" value="4.5" />
+                  <input type="number" id="studyHoursNum" name="study_hours" min="0" max="34" step="0.5" value="4.5" required />
                 </div>
               </div>
             </div>
@@ -235,11 +232,11 @@
               <label>Perceived Academic Stress Level</label>
               <div class="segmented-control" id="stressSegmented" role="radiogroup" aria-label="Stress Level">
                 <button type="button" class="seg-btn" data-value="Low">Low</button>
-                <button type="button" class="seg-btn active" data-value="Moderate">Moderate</button>
+                <button type="button" class="seg-btn active" data-value="Medium">Medium</button>
                 <button type="button" class="seg-btn" data-value="High">High</button>
-                <button type="button" class="seg-btn" data-value="Severe">Severe</button>
+                <button type="button" class="seg-btn" data-value="Very High">Very High</button>
               </div>
-              <input type="hidden" id="stressLevel" name="stress_level" value="Moderate" />
+              <input type="hidden" id="stressLevel" name="stress_level" value="Medium" />
             </div>
           </div>
 
@@ -258,40 +255,39 @@
                   <option value="YouTube">YouTube</option>
                   <option value="Facebook">Facebook</option>
                   <option value="Snapchat">Snapchat</option>
-                  <option value="X (Twitter)">X (Twitter)</option>
+                  <option value="Twitter">Twitter</option>
                   <option value="LinkedIn">LinkedIn</option>
-                  <option value="Reddit">Reddit</option>
-                  <option value="Discord">Discord</option>
                   <option value="WhatsApp">WhatsApp</option>
-                  <option value="Telegram">Telegram</option>
-                  <option value="Pinterest">Pinterest</option>
+                  <option value="WeChat">WeChat</option>
+                  <option value="LINE">LINE</option>
+                  <option value="KakaoTalk">KakaoTalk</option>
+                  <option value="VKontakte">VKontakte</option>
                 </select>
               </div>
 
               <div class="field-group">
                 <label for="purpose">Primary Purpose of Use</label>
                 <select id="purpose" name="purpose_of_use" required>
-                  <option value="Entertainment & Scrolling" selected>Entertainment &amp; Scrolling</option>
-                  <option value="Socializing & Messaging">Socializing &amp; Messaging</option>
-                  <option value="Academic & Learning">Academic &amp; Learning</option>
-                  <option value="News & Information">News &amp; Information</option>
-                  <option value="Content Creation">Content Creation</option>
+                  <option value="Entertainment" selected>Entertainment</option>
+                  <option value="Networking">Networking</option>
+                  <option value="Education">Education</option>
+                  <option value="News">News</option>
                 </select>
               </div>
 
               <div class="field-group">
-                <label for="socialHoursNum">Daily Social Media Usage (Hours)</label>
+                <label for="socialHoursNum">Avg Daily Usage (Hours)</label>
                 <div class="slider-sync">
-                  <input type="range" id="socialHoursRange" min="0" max="14" step="0.5" value="2.5" />
-                  <input type="number" id="socialHoursNum" name="daily_usage_hours" min="0" max="14" step="0.5" value="2.5" required />
+                  <input type="range" id="socialHoursRange" min="6" max="34" step="0.5" value="6.5" />
+                  <input type="number" id="socialHoursNum" name="daily_usage_hours" min="6" max="34" step="0.5" value="6.5" required />
                 </div>
               </div>
 
               <div class="field-group">
                 <label for="unlocksNum">Daily Phone Unlocks</label>
                 <div class="slider-sync">
-                  <input type="range" id="unlocksRange" min="0" max="250" step="5" value="65" />
-                  <input type="number" id="unlocksNum" name="daily_phone_unlocks" min="0" max="250" step="1" value="65" required />
+                  <input type="range" id="unlocksRange" min="0" max="34" step="1" value="18" />
+                  <input type="number" id="unlocksNum" name="daily_phone_unlocks" min="0" max="34" step="1" value="18" required />
                 </div>
               </div>
             </div>
@@ -307,16 +303,16 @@
               <div class="field-group">
                 <label for="activityHoursNum">Daily Physical Activity (Hours)</label>
                 <div class="slider-sync">
-                  <input type="range" id="activityHoursRange" min="0" max="6" step="0.25" value="1.0" />
-                  <input type="number" id="activityHoursNum" name="physical_activity_hours" min="0" max="6" step="0.25" value="1.0" required />
+                  <input type="range" id="activityHoursRange" min="0" max="34" step="0.25" value="1.0" />
+                  <input type="number" id="activityHoursNum" name="physical_activity_hours" min="0" max="34" step="0.25" value="1.0" required />
                 </div>
               </div>
 
               <div class="field-group">
-                <label for="sleepHoursNum">Daily Sleep Duration (Hours)</label>
+                <label for="sleepHoursNum">Sleep Hours Per Night</label>
                 <div class="slider-sync">
-                  <input type="range" id="sleepHoursRange" min="2" max="14" step="0.5" value="7.5" />
-                  <input type="number" id="sleepHoursNum" name="sleep_hours" min="2" max="14" step="0.5" value="7.5" required />
+                  <input type="range" id="sleepHoursRange" min="0" max="34" step="0.5" value="7.5" />
+                  <input type="number" id="sleepHoursNum" name="sleep_hours" min="0" max="34" step="0.5" value="7.5" required />
                 </div>
               </div>
             </div>
@@ -324,12 +320,12 @@
             <div class="time-bar-wrap">
               <div class="time-bar-labels">
                 <span>Daily Routine Allocation (<span id="timeWarningText">Balanced 24h schedule</span>)</span>
-                <span id="remainingHoursText">8.5 hrs personal/other</span>
+                <span id="remainingHoursText">4.5 hrs personal/other</span>
               </div>
               <div class="time-bar-track" id="timeBarTrack">
                 <div class="bar-seg sleep" id="barSleep" title="Sleep"></div>
                 <div class="bar-seg study" id="barStudy" title="Study"></div>
-                <div class="bar-seg social" id="barSocial" title="Social Media"></div>
+                <div class="bar-seg social" id="barSocial" title="Daily Usage"></div>
                 <div class="bar-seg activity" id="barActivity" title="Physical Activity"></div>
               </div>
             </div>
@@ -355,7 +351,7 @@
         <div class="section-head">
           <div>
             <h2>Insights &amp; Analytics Dashboard</h2>
-            <p>Predicted mental wellness score, lifestyle radar comparison, and tailored daily action steps.</p>
+            <p>Predicted mental wellness score out of 10, lifestyle radar comparison, and tailored daily action steps.</p>
           </div>
           <span class="mode-badge" id="engineModeBadge">Ready to Analyze</span>
         </div>
@@ -369,19 +365,19 @@
             </div>
 
             <div class="main-score-display">
-              <div class="score-number" id="predictedScore">78</div>
+              <div class="score-number" id="predictedScore">7.8/10</div>
               <div class="score-meta">
-                <span>out of 100</span>
-                <p id="scoreSummaryText">Healthy balance between academic focus, digital habits, and restorative sleep.</p>
+                <span>out of 10</span>
+                <p id="scoreSummaryText">Strong alignment between restorative sleep, physical movement, and manageable habits.</p>
               </div>
             </div>
 
             <div class="recommendations-box">
               <h4><i data-lucide="lightbulb"></i> Personalized Recommendations</h4>
               <ul id="recommendationsList" class="rec-list">
-                <li>Maintain your 7.5-hour sleep schedule to protect cognitive recovery and memory consolidation.</li>
-                <li>Keep daily social media sessions under 2.5 hours using scheduled app timers during study blocks.</li>
-                <li>Continue pairing 60 minutes of daily movement with short 5-minute breaks every hour of study.</li>
+                <li>Keep your 7.5-hour sleep routine consistent on both weekdays and weekends.</li>
+                <li>Your Instagram usage (6.5 hrs/day) stays within a controlled window.</li>
+                <li>Maintain your 1 hrs/day physical activity habit for mood regulation.</li>
               </ul>
             </div>
           </div>
@@ -389,7 +385,7 @@
           <!-- Radar Chart Card -->
           <div class="dash-card chart-card">
             <div class="dash-card-top">
-              <h3>Lifestyle Balance vs. Optimal Benchmark</h3>
+              <h3>Lifestyle Balance vs. Optimal Benchmark (0–10)</h3>
             </div>
             <div class="chart-canvas-wrap">
               <canvas id="radarChart"></canvas>
@@ -420,7 +416,7 @@
             </div>
             <h3>FastAPI Inference Endpoint Configuration</h3>
             <p>
-              MindMetric sends a structured JSON payload via <code>POST</code> to your FastAPI server. If the server is offline or unreachable, Simulation Fallback Mode computes a realistic score automatically.
+              MindMetric sends a structured JSON payload via <code>POST</code> to your FastAPI server. If the server is offline or unreachable, Simulation Fallback Mode computes a realistic score out of 10 automatically.
             </p>
           </div>
 
@@ -448,6 +444,6 @@
   </footer>
 
   <!-- Custom App Logic -->
-  <script src="MS.js"></script>
+  <script src="script.js"></script>
 </body>
 </html>

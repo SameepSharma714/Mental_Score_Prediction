@@ -296,7 +296,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 0);
   });
 
-  // Chart.js Setup
+  // Format score on a 0-10 scale (one decimal place, e.g. 7.8 -> "7.8/10")
+  function formatScoreOutOfTen(val) {
+    const clamped = Math.max(0, Math.min(10, Number(val) || 0));
+    return Number(clamped.toFixed(1));
+  }
+
+  // Chart.js Setup (0-10 scale)
   let radarChart;
   let doughnutChart;
 
@@ -308,12 +314,12 @@ document.addEventListener('DOMContentLoaded', () => {
     if (radarChart) radarChart.destroy();
     if (doughnutChart) doughnutChart.destroy();
 
-    const sleepScore = Math.min(100, Math.round((data.Sleep_Hours_Per_Night / 8) * 100));
-    const activityScore = Math.min(100, Math.round((data.Physical_Activity_Hours / 1.5) * 100));
-    const digitalScore = Math.max(15, Math.round(100 - data.Avg_Daily_Usage_Hours * 4));
-    const focusScore = Math.min(100, Math.round((data.Study_Hours / 6) * 100));
-    const stressMap = { Low: 92, Medium: 72, High: 48, 'Very High': 28 };
-    const calmScore = stressMap[data.Stress_Level] ?? 70;
+    const sleepScore = Math.min(10, +((data.Sleep_Hours_Per_Night / 8) * 10).toFixed(1));
+    const activityScore = Math.min(10, +((data.Physical_Activity_Hours / 1.5) * 10).toFixed(1));
+    const digitalScore = Math.max(1.5, +(10 - data.Avg_Daily_Usage_Hours * 0.4).toFixed(1));
+    const focusScore = Math.min(10, +((data.Study_Hours / 6) * 10).toFixed(1));
+    const stressMap = { Low: 9.2, Medium: 7.2, High: 4.8, 'Very High': 2.8 };
+    const calmScore = stressMap[data.Stress_Level] ?? 7.0;
 
     radarChart = new Chart(radarCtx, {
       type: 'radar',
@@ -321,7 +327,7 @@ document.addEventListener('DOMContentLoaded', () => {
         labels: ['Sleep Recovery', 'Physical Activity', 'Digital Mindfulness', 'Study Focus', 'Stress Resilience'],
         datasets: [
           {
-            label: 'Student Profile',
+            label: 'Student Profile (/10)',
             data: [sleepScore, activityScore, digitalScore, focusScore, calmScore],
             backgroundColor: 'rgba(99, 102, 241, 0.2)',
             borderColor: '#6366f1',
@@ -329,8 +335,8 @@ document.addEventListener('DOMContentLoaded', () => {
             borderWidth: 2,
           },
           {
-            label: 'Optimal Benchmark',
-            data: [90, 85, 85, 80, 88],
+            label: 'Optimal Benchmark (/10)',
+            data: [9.0, 8.5, 8.5, 8.0, 8.8],
             backgroundColor: 'rgba(16, 185, 129, 0.08)',
             borderColor: '#10b981',
             borderDash: [5, 5],
@@ -345,7 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
         scales: {
           r: {
             beginAtZero: true,
-            max: 100,
+            max: 10,
             ticks: { display: false },
           },
         },
@@ -389,29 +395,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Client-Side Simulation Engine
+  // Client-Side Simulation Engine (0-10 scale)
   function runSimulation(payload) {
-    let score = 74;
+    let score = 7.4;
 
-    if (payload.Sleep_Hours_Per_Night >= 7 && payload.Sleep_Hours_Per_Night <= 9) score += 10;
-    else if (payload.Sleep_Hours_Per_Night < 6) score -= 14;
-    else score -= 5;
+    if (payload.Sleep_Hours_Per_Night >= 7 && payload.Sleep_Hours_Per_Night <= 9) score += 1.0;
+    else if (payload.Sleep_Hours_Per_Night < 6) score -= 1.4;
+    else score -= 0.5;
 
-    if (payload.Avg_Daily_Usage_Hours > 10) score -= 14;
-    else if (payload.Avg_Daily_Usage_Hours > 7) score -= 6;
-    else score += 4;
+    if (payload.Avg_Daily_Usage_Hours > 10) score -= 1.4;
+    else if (payload.Avg_Daily_Usage_Hours > 7) score -= 0.6;
+    else score += 0.4;
 
-    if (payload.Daily_Unlocks > 22) score -= 7;
+    if (payload.Daily_Unlocks > 22) score -= 0.7;
 
-    if (payload.Physical_Activity_Hours >= 1) score += 8;
-    else if (payload.Physical_Activity_Hours < 0.5) score -= 6;
+    if (payload.Physical_Activity_Hours >= 1) score += 0.8;
+    else if (payload.Physical_Activity_Hours < 0.5) score -= 0.6;
 
-    const stressAdj = { Low: 8, Medium: 0, High: -10, 'Very High': -18 };
+    const stressAdj = { Low: 0.8, Medium: 0, High: -1.0, 'Very High': -1.8 };
     score += stressAdj[payload.Stress_Level] ?? 0;
 
-    if (payload.Study_Hours > 9) score -= 6;
+    if (payload.Study_Hours > 9) score -= 0.6;
 
-    score = Math.max(18, Math.min(98, Math.round(score)));
+    const finalScore = formatScoreOutOfTen(Math.max(1.8, Math.min(9.8, score)));
 
     const recommendations = [
       payload.Sleep_Hours_Per_Night < 7
@@ -426,12 +432,12 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     return {
-      wellness_score: score,
+      wellness_score: finalScore,
       recommendations,
     };
   }
 
-  // Normalize FastAPI Response Shape
+  // Normalize FastAPI Response Shape (assumes model returns 0-10; scales down if >10)
   function normalizeApiResponse(apiData, payload) {
     const rawScore =
       apiData?.wellness_score ??
@@ -441,9 +447,12 @@ document.addEventListener('DOMContentLoaded', () => {
       apiData?.result;
 
     const numericScore = Number(rawScore);
-    const score = Number.isFinite(numericScore)
-      ? Math.max(0, Math.min(100, Math.round(numericScore)))
-      : runSimulation(payload).wellness_score;
+    let score;
+    if (Number.isFinite(numericScore)) {
+      score = numericScore > 10 ? formatScoreOutOfTen(numericScore / 10) : formatScoreOutOfTen(numericScore);
+    } else {
+      score = runSimulation(payload).wellness_score;
+    }
 
     const recs = Array.isArray(apiData?.recommendations) && apiData.recommendations.length > 0
       ? apiData.recommendations
@@ -452,24 +461,24 @@ document.addEventListener('DOMContentLoaded', () => {
     return { wellness_score: score, recommendations: recs };
   }
 
-  // Render Dashboard Results
+  // Render Dashboard Results with "<result>/10"
   function renderResults(payload, result, modeLabel) {
-    const score = result.wellness_score;
+    const score = formatScoreOutOfTen(result.wellness_score);
     const scoreEl = document.getElementById('predictedScore');
     const modeEl = document.getElementById('engineModeBadge');
     const statusPill = document.getElementById('statusPill');
     const summaryText = document.getElementById('scoreSummaryText');
 
-    if (scoreEl) scoreEl.textContent = score;
+    if (scoreEl) scoreEl.textContent = `${score}/10`;
     if (modeEl) modeEl.textContent = modeLabel;
 
     if (statusPill && summaryText) {
       statusPill.className = 'status-pill';
-      if (score >= 75) {
+      if (score >= 7.5) {
         statusPill.classList.add('optimal');
         statusPill.textContent = 'Optimal Balance';
         summaryText.textContent = 'Strong alignment between restorative sleep, physical movement, and manageable habits.';
-      } else if (score >= 55) {
+      } else if (score >= 5.5) {
         statusPill.classList.add('moderate');
         statusPill.textContent = 'Moderate Strain';
         summaryText.textContent = 'Noticeable digital or academic load—targeted sleep and screen adjustments can lift wellness.';
