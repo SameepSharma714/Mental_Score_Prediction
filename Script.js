@@ -1,5 +1,5 @@
 const LOCAL_API_BASE = 'http://localhost:8000';
-const PROD_API_BASE = 'https://mental-score-prediction-1.onrender.com'; // Replace with your deployed FastAPI URL
+const PROD_API_BASE = 'https://your-fastapi-domain.com'; // Replace with your deployed FastAPI URL
 
 const isLocalHost = ['localhost', '127.0.0.1', ''].includes(window.location.hostname);
 const API_BASE = (isLocalHost ? LOCAL_API_BASE : PROD_API_BASE).replace(/\/+$/, '');
@@ -515,49 +515,76 @@ document.addEventListener('DOMContentLoaded', () => {
     initCharts(payload);
   }
 
-  // Render initial charts after window load so Chart.js is ready
   const initialPayload = buildStudentDataPayload();
   window.addEventListener('load', () => {
     initCharts(initialPayload);
   });
   initCharts(initialPayload);
 
-  // Form Submission Handler
+  // Form Submission Handler with Button Lock & Timeout
   document.getElementById('wellnessForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
 
-    const payload = buildStudentDataPayload();
-    const forceSimulation = Boolean(document.getElementById('forceSimulation')?.checked);
-    const endpoint = (document.getElementById('apiEndpoint')?.value || `${API_BASE}/predict`).trim();
+    const analyzeBtn = document.getElementById('analyzeBtn');
+    if (analyzeBtn?.dataset.loading === 'true') return;
 
-    if (forceSimulation || !endpoint) {
-      const simResult = runSimulation(payload);
-      renderResults(payload, simResult, 'Simulation Fallback Mode');
-      document.getElementById('analytics')?.scrollIntoView({ behavior: 'smooth' });
-      return;
+    const originalBtnHtml = analyzeBtn ? analyzeBtn.innerHTML : '';
+    if (analyzeBtn) {
+      analyzeBtn.dataset.loading = 'true';
+      analyzeBtn.disabled = true;
+      analyzeBtn.innerHTML = '<span>Analyzing...</span>';
     }
 
     try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
+      const payload = buildStudentDataPayload();
+      const forceSimulation = Boolean(document.getElementById('forceSimulation')?.checked);
+      const endpoint = (document.getElementById('apiEndpoint')?.value || `${API_BASE}/predict`).trim();
 
-      if (!response.ok) {
-        const errBody = await response.text().catch(() => '');
-        throw new Error(`HTTP ${response.status} ${errBody}`);
+      if (forceSimulation || !endpoint) {
+        const simResult = runSimulation(payload);
+        renderResults(payload, simResult, 'Simulation Fallback Mode');
+        document.getElementById('analytics')?.scrollIntoView({ behavior: 'smooth' });
+        return;
       }
 
-      const apiData = await response.json();
-      const normalized = normalizeApiResponse(apiData, payload);
-      renderResults(payload, normalized, 'FastAPI Live Inference');
-    } catch (err) {
-      console.warn('FastAPI request fell back to simulation:', err);
-      const simResult = runSimulation(payload);
-      renderResults(payload, simResult, 'Simulation Fallback (API Offline/Error)');
-    }
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 12000);
 
-    document.getElementById('analytics')?.scrollIntoView({ behavior: 'smooth' });
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+          signal: controller.signal,
+        });
+
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          const errBody = await response.text().catch(() => '');
+          throw new Error(`HTTP ${response.status} ${errBody}`);
+        }
+
+        const apiData = await response.json();
+        const normalized = normalizeApiResponse(apiData, payload);
+        renderResults(payload, normalized, 'FastAPI Live Inference');
+      } catch (err) {
+        clearTimeout(timeoutId);
+        console.warn('FastAPI request fell back to simulation:', err);
+        const simResult = runSimulation(payload);
+        renderResults(payload, simResult, 'Simulation Fallback (API Offline/Timeout)');
+      }
+
+      document.getElementById('analytics')?.scrollIntoView({ behavior: 'smooth' });
+    } finally {
+      if (analyzeBtn) {
+        analyzeBtn.dataset.loading = 'false';
+        analyzeBtn.disabled = false;
+        analyzeBtn.innerHTML = originalBtnHtml;
+        if (window.lucide) {
+          lucide.createIcons();
+        }
+      }
+    }
   });
 });
